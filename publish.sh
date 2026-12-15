@@ -21,3 +21,23 @@ cp "$MAIN_JS" public/.
 
 ssh "$LUCATID@fileadmin.cs.lth.se" mkdir -p pgk/muntabot
 scp public/* "$LUCATID@fileadmin.cs.lth.se:pgk/muntabot/."
+
+# Also publish to GitHub Pages. Since 2026-12 fileadmin.cs.lth.se is only reachable from the LU
+# network or via VPN, so students without VPN use https://lunduniversity.github.io/pgk/muntabot/
+# instead. The compendium links (Compendium.base) point at the Pages copy of compendium.pdf, which
+# introprog's publish.sh keeps in step with the headings table this build was made from.
+# This assumes a clone of github.com/lunduniversity/lunduniversity.github.io at WEB_LOCAL_GITHUB.
+WEB_LOCAL_GITHUB=../../lunduniversity/lunduniversity.github.io
+WEB_DEST=pgk/muntabot
+# Pull BEFORE copying: commits pushed from elsewhere would otherwise make the push below fail with
+# "rejected (fetch first)". --ff-only never merges or rewrites; if the clone has diverged it stops,
+# and the GitHub Pages update is skipped with a message. The if-test keeps set -e from aborting.
+if (cd "$WEB_LOCAL_GITHUB" && git pull --ff-only)
+then
+  cp public/* "$WEB_LOCAL_GITHUB/$WEB_DEST/."
+  # git diff --cached --quiet is true when nothing changed: then skip the commit, because a
+  # failing git commit would abort this script under set -e.
+  (cd "$WEB_LOCAL_GITHUB" && git add "$WEB_DEST" && { git diff --cached --quiet || { git commit -m "update pgk/muntabot" && git push; }; })
+else
+  echo "!!! could not fast-forward $WEB_LOCAL_GITHUB: SKIPPING the GitHub Pages update" >&2
+fi

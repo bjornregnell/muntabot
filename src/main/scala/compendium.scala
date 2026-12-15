@@ -16,7 +16,12 @@ import scala.scalajs.js.URIUtils.decodeURIComponent
   */
 object Compendium:
 
-  val base = "https://fileadmin.cs.lth.se/pgk/compendium.pdf"
+  /** Hosted on GitHub Pages, NOT fileadmin (VPN-only since 2026-12) and NOT a GitHub release
+    * asset: a release asset is served as a download (application/octet-stream), so the
+    * browser saves the file and the `#page=` jump is lost. Pages serves application/pdf
+    * inline. This copy must carry the same pagination as `headings` (introprog publish.sh
+    * copies both together). */
+  val base = "https://lunduniversity.github.io/pgk/compendium.pdf"
 
   /** heading -> (sectionNumber, printedPage, physicalPage).
     * `headings` is sorted by page; for a non-unique heading we keep the FIRST

@@ -3,11 +3,11 @@
 
 **muntabot — an oral exam (viva) assistant for programming**
 
-Are you reskilling for the era of agentic software engineering? Test your programming abilities with [`muntabot`](https://fileadmin.cs.lth.se/pgk/muntabot) using pen, paper and [the Scala Quickref](https://fileadmin.cs.lth.se/pgk/quickref.pdf) only.
+Are you reskilling for the era of agentic software engineering? Test your programming abilities with [`muntabot`](https://lunduniversity.github.io/pgk/muntabot) using pen, paper and [the Scala Quickref](https://github.com/lunduniversity/introprog/releases/latest/download/quickref.pdf) only.
 
 This single-page, client-only web app runs directly in your browser:
 
-https://fileadmin.cs.lth.se/pgk/muntabot
+https://lunduniversity.github.io/pgk/muntabot
 
 (If you wonder about the peculiar name of this repo: "munta" is Swedish slang for oral examination.)
 

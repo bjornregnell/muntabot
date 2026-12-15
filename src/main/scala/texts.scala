@@ -46,7 +46,8 @@ object Texts:
     case Lang.En => en
   def current: Texts = of(Lang.current)
 
-  val base = "https://fileadmin.cs.lth.se/pgk"
+  // Plain links (no #page jump), so the latest introprog release works; fileadmin is VPN-only.
+  val base = "https://github.com/lunduniversity/introprog/releases/latest/download"
 
   val sv = Texts(
     pickFromWeek = "Slumpa en fråga i taget från läsvecka ",
