@@ -116,9 +116,9 @@ object Texts:
     revealAll = "Reveal all questions",
     readAboutExamHtml =
       "Read about the oral exam in " +
-        s"""<a href="$base/compendium.pdf">the compendium;-1.7:instructions;oral exam</a>""" +
+        s"""<a href="$base/compendium-en.pdf">the compendium;-1.7:instructions;oral exam</a>""" +
         " AND " +
-        s"""<a href="$base/lect-w12.pdf">lecture w12</a>""",
+        s"""<a href="$base/lect-w12-en.pdf">lecture w12</a>""",
     aidsHtml =
       "Aids during the real oral exam: paper, pen, " +
         s"""<a href="$base/quickref.pdf">the quick reference</a>.""",

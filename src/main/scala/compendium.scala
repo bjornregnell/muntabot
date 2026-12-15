@@ -9,25 +9,58 @@ import scala.scalajs.js.URIUtils.decodeURIComponent
   * the generated `headings` table (see FindHeadings.scala). The link text shows
   * "number heading (s. printedPage)".
   *
-  * The compendium is in Swedish, so the link ALWAYS opens the Swedish PDF and
-  * the page geometry always comes from the Swedish `headings` table. In English
-  * mode only the shown heading text is translated (via headingTranslateSvEn),
-  * and concept lookups use the English keys (conceptHeadingEn).
+  * Headings are always looked up by their SWEDISH text (the data and the concept
+  * maps are keyed that way). In English mode the link opens compendium-en.pdf
+  * and takes its pages from `headingsEn`, joined to `headings` by ROW POSITION:
+  * both tables are the PDF bookmarks in document order, so row i is the same
+  * section in both editions. (Joining on section number does not work: the
+  * English numbers have duplicates and a few extraction glitches; 968 of 977
+  * rows agree, and in the rest the titles still correspond.) The section number
+  * shown is the Swedish one for the same reason. If the two tables differ in
+  * length the join cannot be trusted, and English mode falls back to the Swedish
+  * PDF. The shown heading text is translated via headingTranslateSvEn, and
+  * concept lookups use the English keys (conceptHeadingEn).
   */
 object Compendium:
 
   /** Hosted on GitHub Pages, NOT fileadmin (VPN-only since 2026-12) and NOT a GitHub release
     * asset: a release asset is served as a download (application/octet-stream), so the
     * browser saves the file and the `#page=` jump is lost. Pages serves application/pdf
-    * inline. This copy must carry the same pagination as `headings` (introprog publish.sh
-    * copies both together). */
-  val base = "https://lunduniversity.github.io/pgk/compendium.pdf"
+    * inline. These copies must carry the same pagination as `headings` and `headingsEn`
+    * (introprog publish.sh copies the PDFs, syncMuntabot the tables). */
+  val baseSv = "https://lunduniversity.github.io/pgk/compendium.pdf"
+  val baseEn = "https://lunduniversity.github.io/pgk/compendium-en.pdf"
 
-  /** heading -> (sectionNumber, printedPage, physicalPage).
-    * `headings` is sorted by page; for a non-unique heading we keep the FIRST
-    * (lowest-page) occurrence — the body section rather than a later repeat. */
-  lazy val infoOf: Map[String, (String, Int, Int)] =
-    headings.reverse.map((h, num, printed, phys) => h -> (num, printed, phys)).toMap
+  val svRows: Vector[(String, String, Int, Int)] = headings.toVector
+  val enRows: Vector[(String, String, Int, Int)] = headingsEn.toVector
+
+  /** True when the English table can be joined to the Swedish one row by row. */
+  val enAligned: Boolean = enRows.size == svRows.size
+
+  /** Link into the English edition? Only in English mode and only if the join holds. */
+  def useEn: Boolean = Lang.isEn && enAligned
+
+  def base: String = if useEn then baseEn else baseSv
+
+  /** Swedish heading -> its row in `headings`. For a non-unique heading we keep
+    * the FIRST occurrence — the body section rather than a later repeat. */
+  lazy val rowOf: Map[String, Int] =
+    svRows.zipWithIndex.reverse.map((row, i) => row._1 -> i).toMap
+
+  /** heading -> (sectionNumber, printedPage, physicalPage) in the edition that
+    * `base` points at: the Swedish number, the pages of the linked PDF. */
+  def infoOf(svHeading: String): Option[(String, Int, Int)] =
+    rowOf.get(svHeading).map: i =>
+      val (_, svNumber, svPrinted, svPhysical) = svRows(i)
+      if !useEn then (svNumber, svPrinted, svPhysical)
+      else
+        val (_, enNumber, enPrinted, enPhysical) = enRows(i)
+        // The physical page is the PDF bookmark's and always right. The printed page comes
+        // from the .toc entry with the same section number, so where the English number is
+        // a glitch it is wrong too: shift the Swedish printed page by the page difference.
+        val printed =
+          if enNumber == svNumber then enPrinted else svPrinted + (enPhysical - svPhysical)
+        (svNumber, printed, enPhysical)
 
   /** English display title for a Swedish heading (falls back to the Swedish). */
   def shownHeading(svHeading: String): String =
@@ -36,7 +69,7 @@ object Compendium:
   /** Robust `#page=` href + "number heading (s./p. page)" text for a known
     * (Swedish) heading; the heading text is shown translated in English mode. */
   def linkForHeading(svHeading: String): Option[(String, String)] =
-    infoOf.get(svHeading).map: (number, printed, physical) =>
+    infoOf(svHeading).map: (number, printed, physical) =>
       val numberPrefix = if number.nonEmpty then s"$number " else ""
       (s"$base#page=$physical",
        s"$numberPrefix${shownHeading(svHeading)} (${Texts.current.pageAbbrev} $printed)")
