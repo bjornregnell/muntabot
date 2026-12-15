@@ -19,8 +19,20 @@ MAIN_JS=$(ls target/scala-*/muntabot-opt/main.js)
 [ -f "$MAIN_JS" ] || { echo "expected exactly one built main.js, found: $MAIN_JS" >&2; exit 1; }
 cp "$MAIN_JS" public/.
 
-ssh "$LUCATID@fileadmin.cs.lth.se" mkdir -p pgk/muntabot
-scp public/* "$LUCATID@fileadmin.cs.lth.se:pgk/muntabot/."
+# fileadmin.cs.lth.se is only reachable from the LU network or via VPN (since 2026-12). Off VPN,
+# ssh/scp do not fail fast: they wait for the TCP timeout, often a minute or more per call. So probe
+# the ssh port first, with a 5 s limit, and skip the fileadmin copy with a hint instead of hanging.
+# A plain TCP probe tests the network only, not login, so it works with any ssh auth setup.
+# The if-test keeps set -e from aborting on a failed probe. ConnectTimeout on ssh/scp guards
+# against a connection that dies after the probe.
+if timeout 5 bash -c '</dev/tcp/fileadmin.cs.lth.se/22' 2>/dev/null
+then
+  ssh -o ConnectTimeout=10 "$LUCATID@fileadmin.cs.lth.se" mkdir -p pgk/muntabot
+  scp -o ConnectTimeout=10 public/* "$LUCATID@fileadmin.cs.lth.se:pgk/muntabot/."
+else
+  echo "!!! fileadmin.cs.lth.se is not reachable: turn on LU VPN (or use the LU network) and re-run." >&2
+  echo "    SKIPPING the fileadmin copy; the GitHub Pages step below still runs." >&2
+fi
 
 # Also publish to GitHub Pages. Since 2026-12 fileadmin.cs.lth.se is only reachable from the LU
 # network or via VPN, so students without VPN use https://lunduniversity.github.io/pgk/muntabot/
