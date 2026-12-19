@@ -89,7 +89,7 @@ package shared
     "Range" -> "Range",
     "referenslikhet" -> "reference equality",
     "referenstyp" -> "reference type",
-    "registrering" -> "counting",
+    "registrering" -> "registering",
     "rekursiv funktion" -> "recursive function",
     "samling" -> "collection",
     "samlingsbibliotek" -> "collection library",
