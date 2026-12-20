@@ -253,7 +253,7 @@ lazy val termsEn = Seq[(Week, Concepts | Contrasts | Code)](
     "sequence algorithm",
     "filtering",
     "transformation",
-    "counting",
+    "registering",
     "modifying in place",
     "equality between strings",
     "sorted sequence of strings",

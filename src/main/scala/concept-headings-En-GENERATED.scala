@@ -58,7 +58,7 @@ package shared
     "sequence algorithm" -> "Vad är en sekvens?",
     "filtering" -> "Använda samlingsmetoden filter för filtrering",
     "transformation" -> "Sekvenser och enumerationer",
-    "counting" -> "Registrering",
+    "registering" -> "Registrering",
     "modifying in place" -> "Skapa ny sekvenssamling eller ändra på plats?",
     "equality between strings" -> "Jämföra strängar: likhet",
     "sorted sequence of strings" -> "Att sortera och jämföra strängar lexikografiskt",
